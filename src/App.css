@@ -1,38 +1,153 @@
-.App {
+/* --- Reset and Global Layout --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.pos-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f4f6f8;
+}
+
+.pos-header {
+  background-color: #2c3e50;
+  color: white;
+  padding: 1rem 2rem;
   text-align: center;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.pos-main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+/* --- Product Section --- */
+.product-section {
+  flex: 2;
+  padding: 2rem;
+  overflow-y: auto;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.product-card {
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  justify-content: space-between;
+}
+
+.category-tag {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+}
+
+.product-card button {
+  border: none;
+  padding: 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
   color: white;
+  transition: opacity 0.2s;
 }
 
-.App-link {
-  color: #61dafb;
+/* --- Category Specific Styles --- */
+
+/* Food: Green */
+.product-card.food {
+  background-color: #d4edda;
+  border: 1px solid #c3e6cb;
+}
+.product-card.food h3, .product-card.food p { color: #155724; }
+.product-card.food button { background-color: #28a745; }
+
+/* Drinks: Blue */
+.product-card.drink {
+  background-color: #d1ecf1;
+  border: 1px solid #bee5eb;
+}
+.product-card.drink h3, .product-card.drink p { color: #0c5460; }
+.product-card.drink button { background-color: #007bff; }
+
+/* Coffee: Brown */
+.product-card.coffee {
+  background-color: #efebe9;
+  border: 1px solid #d7ccc8;
+}
+.product-card.coffee h3, .product-card.coffee p { color: #5d4037; }
+.product-card.coffee button { background-color: #795548; }
+
+/* --- Basket Section --- */
+.basket-section {
+  flex: 1;
+  background: white;
+  border-left: 1px solid #ddd;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.basket-items {
+  flex: 1;
+  overflow-y: auto;
 }
+
+.basket-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.item-info { display: flex; flex-direction: column; }
+.item-name { font-weight: 600; }
+.item-price { color: #7f8c8d; font-size: 0.9rem; }
+
+.item-controls { display: flex; align-items: center; gap: 0.5rem; }
+.item-controls button {
+  background-color: #e0e0e0;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.basket-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid #333;
+}
+
+.basket-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+.basket-actions button {
+  flex: 1;
+  padding: 1rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.clear-btn { background-color: #e74c3c; color: white; }
+.pay-btn { background-color: #27ae60; color: white; }
+.basket-actions button:disabled { opacity: 0.5; cursor: not-allowed; }

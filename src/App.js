@@ -1,237 +1,164 @@
-import React, { useState } from "react";
-import "./styles.css";
-
-const avaibaleItems = [
-  {
-    id: 1,
-    name: "Chourica assada pao",
-    price: 3.0
-  },
-  {
-    id: 2,
-    name: "Pao",
-    price: 1.0
-  },
-  {
-    id: 3,
-    name: "Prato c/ acompanh",
-    price: 7
-  },
-  {
-    id: 30,
-    name: "Prato picanha",
-    price: 9.5
-  },
-  {
-    id: 4,
-    name: "Frango churrasco",
-    price: 7
-  },
-  {
-    id: 5,
-    name: "1/2 Frango churrasco",
-    price: 4
-  },
-  {
-    id: 6,
-    name: "Hotdog",
-    price: 2.5
-  },
-  {
-    id: 7,
-    name: "Bifana no pao",
-    price: 3
-  },
-  {
-    id: 8,
-    name: "Barriguinha",
-    price: 3
-  },
-  {
-    id: 9,
-    name: "Fevera",
-    price: 3
-  },
-  {
-    id: 10,
-    name: "Batata frita",
-    price: 1
-  },
-  {
-    id: 11,
-    name: "Caldo Verde",
-    price: 1.5
-  },
-  {
-    id: 12,
-    name: "Gelado",
-    price: 1.5
-  },
-  {
-    id: 13,
-    name: "Melao",
-    price: 1
-  },
-  {
-    id: 14,
-    name: "Fino",
-    price: 1.3
-  },
-  {
-    id: 15,
-    name: "Martini c/ cerveja",
-    price: 1.5
-  },
-  {
-    id: 16,
-    name: "Favaios c/ cerveja",
-    price: 1.5
-  },
-  {
-    id: 17,
-    name: "vinho (copo)",
-    price: 1.5
-  },
-  {
-    id: 18,
-    name: "vinho (garrafa)",
-    price: 5
-  },
-  {
-    id: 20,
-    name: "Sumo lata",
-    price: 1.5
-  },
-  {
-    id: 21,
-    name: "Agua",
-    price: 0.7
-  },
-  {
-    id: 22,
-    name: "Cafe",
-    price: 0.8
-  },
-  {
-    id: 23,
-    name: "Cuba",
-    price: 2.5
-  },
-  {
-    id: 24,
-    name: "Gin",
-    price: 3
-  }
-];
+import { useState, useEffect } from 'react';
+import Papa from 'papaparse';
+import './App.css';
 
 export default function App() {
-  const [carts, setCart] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [basket, setBasket] = useState([]);
 
-  function onAddToCart(item) {
-    const hasIncrement = incrementCart(item);
-    if (!hasIncrement) {
-      setCart([
-        ...carts,
-        {
-          ...item,
-          qty: 1
-        }
-      ]);
-    }
-  }
+  // 1. Load Data from CSV
+  useEffect(() => {
+    fetch('/products.csv')
+      .then((response) => response.text())
+      .then((csvText) => {
+        Papa.parse(csvText, {
+          header: true,
+          dynamicTyping: true,
+          skipEmptyLines: true,
+          complete: (results) => {
+            setProducts(results.data);
+          },
+        });
+      })
+      .catch((err) => console.error('Error loading CSV:', err));
+  }, []);
 
-  function incrementCart(item) {
-    const _carts = [...carts];
-    let _hasIncrement = false;
-
-    for (let i = 0; i < _carts.length; i++) {
-      if (_carts[i].id === item.id) {
-        _carts[i].qty = _carts[i].qty + 1;
-
-        setCart(_carts); // set carts
-        _hasIncrement = true;
-        break;
+  // 2. Basket Logic
+  const addToBasket = (product) => {
+    setBasket((prevBasket) => {
+      const existingItem = prevBasket.find((item) => item.id === product.id);
+      if (existingItem) {
+        return prevBasket.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
       }
-    }
-
-    return _hasIncrement;
-  }
-
-  function decrementCart(item) {
-    const [_cart] = carts.filter((cart) => cart.id === item.id);
-
-    if (_cart.qty <= 1) {
-      return true;
-    }
-
-    const _carts = [...carts];
-    for (let i = 0; i < carts.length; i++) {
-      if (carts[i].id === item.id) {
-        carts[i].qty = carts[i].qty - 1;
-
-        setCart(_carts);
-        break;
-      }
-    }
-
-    return false;
-  }
-
-  function onDestroyToCart(item) {
-    const hasEmpty = decrementCart(item);
-    if (hasEmpty) {
-      const _carts = carts.filter((cart) => cart.id !== item.id);
-      setCart(_carts);
-    }
-  }
-
-  const total = carts.reduce((acc, curr) => {
-    return acc + curr.price * curr.qty;
-  }, 0);
-
-  function onClearCart(){
-    setCart([])
+      return [...prevBasket, { ...product, quantity: 1 }];
+    });
   };
 
-  function onPrint() {
-    const toPrint = []
-    carts.map( (item) => toPrint.push(item.qty + "-" + item.name))
-    toPrint.push( "\nTOTAL: " + carts.reduce( (acc, i) => acc + i.qty*i.price, 0.0))
-    const requestOptions = {
-      method: 'POST',
-      body: toPrint.join('\n')
-    };
-
-    fetch('http://localhost:8080/print', requestOptions).catch(rejected => {console.log(rejected);});
-    onClearCart()
+  const removeFromBasket = (productId) => {
+    setBasket((prevBasket) => {
+      const existingItem = prevBasket.find((item) => item.id === productId);
+      if (existingItem.quantity === 1) {
+        return prevBasket.filter((item) => item.id !== productId);
+      }
+      return prevBasket.map((item) =>
+        item.id === productId
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      );
+    });
   };
+
+  const clearBasket = () => setBasket([]);
+
+  // 3. Payment API Call
+  const handlePayment = async () => {
+    if (basket.length === 0) return;
+
+    try {
+      const response = await fetch('http://localhost:8080/print', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: basket,
+          total: basketTotal
+        }),
+      });
+
+      if (response.ok) {
+        alert('Payment successful! Receipt sent to printer.');
+        clearBasket();
+      } else {
+        alert('Payment processed, but the print server returned an error.');
+      }
+    } catch (error) {
+      console.error('Print API Error:', error);
+      alert('Could not connect to the print server at localhost:8080.');
+    }
+  };
+
+  const basketTotal = basket.reduce(
+    (total, item) => total + (item.price || 0) * item.quantity,
+    0
+  );
 
   return (
-    <div className="App">
-      <div className="board">
-        <div>
-          <ul>
-            {avaibaleItems.map((item) => (
-                <li className="item-li" key={item.id}> 
-                  <span className="qty">{ carts.find(e => e.id === item.id) ?  carts.find(e => e.id === item.id).qty : 0 }</span>          
-                  
-                  <button onClick={() => onAddToCart(item)}>adicionar</button>
-                  <button disabled={!carts.some(i => i.id === item.id)} onClick={() => onDestroyToCart(item)}>
-                    remover
-                  </button>
-                  {item.name} - {item.price.toFixed(2)}€ 
-                </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="footerBar">
-        <h1>Total: {total.toFixed(2)}€</h1>
-        <div className="footerBarButtons">
-          <button className="clearButton" onClick={() => onClearCart()}>Limpar</button>
-          <button className="printButton" onClick={() => onPrint()}>Imprimir</button>
-        </div>
+    <div className="pos-container">
+      <header className="pos-header">
+        <h1>Cafe POS System</h1>
+      </header>
 
+      <div className="pos-main">
+        {/* Product List */}
+        <section className="product-section">
+          <h2>All Products</h2>
+          <div className="product-grid">
+            {products.map((product) => (
+              <div
+                key={product.id}
+                className={`product-card ${product.category}`}
+              >
+                <h3>{product.name}</h3>
+                <p className="category-tag">{product.category}</p>
+                <p>${product.price?.toFixed(2)}</p>
+                <button onClick={() => addToBasket(product)}>
+                  Add to Basket
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Basket UI */}
+        <section className="basket-section">
+          <h2>Basket</h2>
+          {basket.length === 0 ? (
+            <p className="empty-basket">Your basket is empty.</p>
+          ) : (
+            <div className="basket-items">
+              {basket.map((item) => (
+                <div key={item.id} className="basket-item">
+                  <div className="item-info">
+                    <span className="item-name">{item.name}</span>
+                    <span className="item-price">
+                      ${((item.price || 0) * item.quantity).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="item-controls">
+                    <button onClick={() => removeFromBasket(item.id)}>-</button>
+                    <span className="item-quantity">{item.quantity}</span>
+                    <button onClick={() => addToBasket(item)}>+</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="basket-total">
+            <h3>Total:</h3>
+            <h3>${basketTotal.toFixed(2)}</h3>
+          </div>
+
+          <div className="basket-actions">
+            <button
+              className="clear-btn"
+              onClick={clearBasket}
+              disabled={basket.length === 0}
+            >
+              Clear
+            </button>
+            <button
+              className="pay-btn"
+              onClick={handlePayment}
+              disabled={basket.length === 0}
+            >
+              Pay Now
+            </button>
+          </div>
+        </section>
       </div>
     </div>
   );
