@@ -1,0 +1,76 @@
+body {
+  background-color: #454545;
+}
+.App {
+  color: white;
+  font-family: sans-serif;
+  display: flex;
+  justify-content: space-around;
+}
+.App div {
+  flex: 1;
+}
+
+.App ul li {
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+}
+.lists-shipping li {
+  cursor: pointer;
+}
+.lists-shipping li:hover {
+  background-color: rosybrown;
+}
+
+.App ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footerBarButtons {
+  display: "flex";
+  flex-direction: "row";
+  gap: 10px;
+}
+
+.clearButton {
+  background: rgb(185, 63, 47);
+  color: #000000;
+  font-size: 25px;
+}
+.printButton {
+  background: rgb(68, 168, 42);
+  color: #000000;
+  font-size: 25px;
+}
+
+.active {
+  background-color: rosybrown;
+}
+
+.qty {
+  background-color: lightgreen;
+  color: #454545;
+  width: 20px;
+  display: inline-block;
+  text-align: center;
+}
+
+.App {
+  display: flex;
+  flex-direction: row;
+}
+
+.item-li {
+  display: flex;
+  flex-direction: "row";
+  gap: 10px;
+  size: 10px;
+}
+
+.footerBar {
+  display: flex;
+  flex-direction: "row";
+  gap: 30px;
+
+}
