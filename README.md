@@ -4,3 +4,9 @@ This project was bootstrapped with [Create React App](https://github.com/faceboo
 
 # Build 
 npm install
+npm start
+
+## TODO
+- Add sorting by group
+- IDs are auto generated
+- Add last 3 history 

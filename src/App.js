@@ -69,7 +69,6 @@ export default function App() {
       });
 
       if (response.ok) {
-        alert('Payment successful! Receipt sent to printer.');
         clearBasket();
       } else {
         alert('Payment processed, but the print server returned an error.');
@@ -81,20 +80,19 @@ export default function App() {
   };
 
   const basketTotal = basket.reduce(
-    (total, item) => total + (item.price || 0) * item.quantity,
+    (total, item) => total + (item.unitPrice || 0) * item.quantity,
     0
   );
 
   return (
     <div className="pos-container">
       <header className="pos-header">
-        <h1>Cafe POS System</h1>
+        <h1>Associação de pais da EB de Trigal de Santa Maria</h1>
       </header>
 
       <div className="pos-main">
         {/* Product List */}
         <section className="product-section">
-          <h2>All Products</h2>
           <div className="product-grid">
             {products.map((product) => (
               <div
@@ -103,9 +101,9 @@ export default function App() {
               >
                 <h3>{product.name}</h3>
                 <p className="category-tag">{product.category}</p>
-                <p>${product.price?.toFixed(2)}</p>
+                <p>{product.unitPrice?.toFixed(2)}€</p>
                 <button onClick={() => addToBasket(product)}>
-                  Add to Basket
+                  Adicionar
                 </button>
               </div>
             ))}
@@ -114,9 +112,9 @@ export default function App() {
 
         {/* Basket UI */}
         <section className="basket-section">
-          <h2>Basket</h2>
+          <h2>Carrinho de compras</h2>
           {basket.length === 0 ? (
-            <p className="empty-basket">Your basket is empty.</p>
+            <p className="empty-basket">O carrinho está vazio.</p>
           ) : (
             <div className="basket-items">
               {basket.map((item) => (
@@ -124,7 +122,7 @@ export default function App() {
                   <div className="item-info">
                     <span className="item-name">{item.name}</span>
                     <span className="item-price">
-                      ${((item.price || 0) * item.quantity).toFixed(2)}
+                      {((item.unitPrice || 0) * item.quantity).toFixed(2)}€
                     </span>
                   </div>
                   <div className="item-controls">
@@ -139,7 +137,7 @@ export default function App() {
 
           <div className="basket-total">
             <h3>Total:</h3>
-            <h3>${basketTotal.toFixed(2)}</h3>
+            <h3>{basketTotal.toFixed(2)}€</h3>
           </div>
 
           <div className="basket-actions">
@@ -148,14 +146,14 @@ export default function App() {
               onClick={clearBasket}
               disabled={basket.length === 0}
             >
-              Clear
+              Limpar
             </button>
             <button
               className="pay-btn"
               onClick={handlePayment}
               disabled={basket.length === 0}
             >
-              Pay Now
+              Imprimir
             </button>
           </div>
         </section>

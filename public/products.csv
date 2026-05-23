@@ -1,7 +1,8 @@
-id,name,price,category
+id,name,unitPrice,category
 1,Espresso,2.50,coffee
 2,Cappuccino,3.75,coffee
 3,Blueberry Muffin,4.00,food
 4,Croissant,3.25,food
 5,Iced Latte,4.50,coffee
 6,Water,1.50,drink
+7,1/2 Frango,14.00,food
