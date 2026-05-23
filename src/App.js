@@ -15,6 +15,10 @@ export default function App() {
           header: true,
           dynamicTyping: true,
           skipEmptyLines: true,
+          // Trims whitespace from every cell value
+          transform: (value) => value.trim(),
+          // Trims whitespace from the header column names (keys)
+          transformHeader: (header) => header.trim(),
           complete: (results) => {
             // Auto-generate IDs for each product
             const productsWithIds = results.data.map((product, index) => ({
