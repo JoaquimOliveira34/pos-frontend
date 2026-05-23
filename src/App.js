@@ -16,7 +16,12 @@ export default function App() {
           dynamicTyping: true,
           skipEmptyLines: true,
           complete: (results) => {
-            setProducts(results.data);
+            // Auto-generate IDs for each product
+            const productsWithIds = results.data.map((product, index) => ({
+              ...product,
+              id: index + 1,
+            }));
+            setProducts(productsWithIds);
           },
         });
       })
@@ -58,13 +63,25 @@ export default function App() {
   const handlePayment = async () => {
     if (basket.length === 0) return;
 
+    // Create a copy of the basket and sort by group (fallback to category)
+    // Keep a deterministic secondary sort by name so order is stable within groups
+    const sortedItems = [...basket].sort((a, b) => {
+      const groupA = (a.group ?? a.category ?? '').toString();
+      const groupB = (b.group ?? b.category ?? '').toString();
+      const groupCompare = groupA.localeCompare(groupB, undefined, { sensitivity: 'base' });
+      if (groupCompare !== 0) return groupCompare;
+      const nameA = (a.name ?? '').toString();
+      const nameB = (b.name ?? '').toString();
+      return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+    });
+
     try {
       const response = await fetch('http://localhost:8080/print', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: basket,
-          total: basketTotal
+          items: sortedItems,
+          total: basketTotal,
         }),
       });
 

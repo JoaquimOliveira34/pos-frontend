@@ -7,6 +7,4 @@ npm install
 npm start
 
 ## TODO
-- Add sorting by group
-- IDs are auto generated
 - Add last 3 history 
